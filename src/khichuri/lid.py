@@ -11,11 +11,12 @@ from __future__ import annotations
 import gzip
 import json
 import math
+from dataclasses import dataclass
 from functools import lru_cache
 from importlib import resources
 from typing import Literal
 
-from khichuri.tokenize import tokenize
+from khichuri.tokenize import Kind, tokenize
 
 Lang = Literal["bn", "bn-Latn", "en"]
 
@@ -132,3 +133,37 @@ def load_model(path=None) -> dict:
 @lru_cache(maxsize=1)
 def _default_identifier() -> LanguageIdentifier:
     return LanguageIdentifier(load_model())
+
+
+@dataclass(frozen=True)
+class TaggedToken:
+    """A token with its span, script kind, language and confidence.
+
+    ``lang`` is ``bn`` (Bangla script), ``bn-Latn`` (romanized Bangla), ``en`` or None for
+    non-words. ``confidence`` is the probability of ``lang`` (1.0 for Bangla script).
+    """
+
+    text: str
+    start: int
+    end: int
+    kind: Kind
+    lang: Lang | None
+    confidence: float | None
+
+
+def analyze(text: str, identifier: LanguageIdentifier | None = None) -> list[TaggedToken]:
+    """Tokenize ``text`` and identify the language of every word, using sentence context."""
+    identifier = identifier or LanguageIdentifier.default()
+    tokens = tokenize(text)
+    p_bangla = iter(identifier.probabilities([t.text for t in tokens if t.kind == "latin"]))
+    out = []
+    for t in tokens:
+        lang: Lang | None = None
+        confidence: float | None = None
+        if t.kind == "bangla":
+            lang, confidence = "bn", 1.0
+        elif t.kind == "latin":
+            p = next(p_bangla)
+            lang, confidence = ("bn-Latn", p) if p >= 0.5 else ("en", 1 - p)
+        out.append(TaggedToken(t.text, t.start, t.end, t.kind, lang, confidence))
+    return out

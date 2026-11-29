@@ -22,8 +22,9 @@ import math
 from functools import lru_cache
 from importlib import resources
 
-from khichuri.lid import LanguageIdentifier
-from khichuri.romanize import spellings
+from khichuri.lid import LanguageIdentifier, analyze
+from khichuri.normalize import normalize_bangla
+from khichuri.romanize import romanize, spellings
 from khichuri.tokenize import tokenize
 
 HASANTA = "্"
@@ -315,15 +316,23 @@ def transliterate(text: str, identifier: LanguageIdentifier | None = None) -> st
     are, and so is the original spacing. Language is decided per word, with sentence context, by
     ``identifier`` (default: the packaged model).
     """
-    identifier = identifier or LanguageIdentifier.default()
-    tokens = tokenize(text)
-    latin = [t for t in tokens if t.kind == "latin"]
-    probs = identifier.probabilities([t.text for t in latin])
     out, pos = [], 0
-    for token, p in zip(latin, probs, strict=True):
-        if p >= 0.5:
+    for token in analyze(text, identifier):
+        if token.lang == "bn-Latn":
             out.append(text[pos : token.start])
             out.append(transliterate_word(token.text))
+            pos = token.end
+    out.append(text[pos:])
+    return "".join(out)
+
+
+def to_banglish(text: str) -> str:
+    """Replace each Bangla-script word with its most likely Banglish spelling."""
+    out, pos = [], 0
+    for token in tokenize(text):
+        if token.kind == "bangla" and (best := romanize(normalize_bangla(token.text), k=1)):
+            out.append(text[pos : token.start])
+            out.append(best[0][0])
             pos = token.end
     out.append(text[pos:])
     return "".join(out)
