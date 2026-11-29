@@ -208,13 +208,15 @@ def _beam(parts: list[Options], k: int) -> Options:
 
 
 def sms_variants(spelling: str) -> list[str]:
-    """SMS-style shortenings: drop medial a/o (``korte`` -> ``krte``), then all medial vowels."""
-    if len(spelling) < 4:
-        return []
-    head, mid, tail = spelling[0], spelling[1:-1], spelling[-1]
-    drop_ao = head + "".join(c for c in mid if c not in "ao") + tail
-    drop_all = head + "".join(c for c in mid if c not in "aeiou") + tail
-    return list(dict.fromkeys(v for v in (drop_ao, drop_all) if v != spelling))
+    """SMS-style shortenings: ``tumi`` -> ``2mi``, ``korte`` -> ``krte``, ``kemon`` -> ``kmn``."""
+    out = []
+    if spelling[:2] in ("tu", "to") and len(spelling) > 2:
+        out.append("2" + spelling[2:])
+    if len(spelling) >= 4:
+        head, mid, tail = spelling[0], spelling[1:-1], spelling[-1]
+        out.append(head + "".join(c for c in mid if c not in "ao") + tail)  # drop medial a/o
+        out.append(head + "".join(c for c in mid if c not in "aeiou") + tail)  # all medial vowels
+    return list(dict.fromkeys(v for v in out if v != spelling))
 
 
 def romanize(word: str, k: int = 10, min_prob: float = 0.01) -> Options:

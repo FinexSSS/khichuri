@@ -22,8 +22,9 @@ _TOKEN = re.compile(
             rf"(?P<emoji>[{_EMOJI}](?:[️\U0001f3fb-\U0001f3ff]|‍[{_EMOJI}])*"
             r"|(?<!\S)[:;=][-']?[)(DPp](?!\S))",
             # Banglish uses digits as letters ("2mi" = tumi, "likhe6o" = likhechho), so a Latin
-            # word may contain digits as long as it has at least one letter.
-            rf"(?P<latin>[0-9]*[{_LATIN}](?:[{_LATIN}0-9]|['’](?=[{_LATIN}]))*)",
+            # word may contain digits as long as it has at least one letter. Apostrophes and
+            # hyphens between letters stay inside the word ("don't", "check-in").
+            rf"(?P<latin>[0-9]*[{_LATIN}](?:[{_LATIN}0-9]|['’-](?=[{_LATIN}]))*)",
             r"(?P<number>\d+(?:[.,:/]\d+)*)",
             rf"(?P<bangla>[{_BANGLA}]+)",
             r"(?P<other>[^\W\d_]+)",

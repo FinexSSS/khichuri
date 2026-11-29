@@ -23,7 +23,9 @@ def test_code_mixed_sentence():
     ]
 
 
-@pytest.mark.parametrize("word", ["2mi", "likhe6o", "a6o", "2nd", "don't", "café"])
+@pytest.mark.parametrize(
+    "word", ["2mi", "likhe6o", "a6o", "2nd", "don't", "café", "check-in", "e-mail"]
+)
 def test_latin_words_may_contain_digits_and_apostrophes(word):
     assert pairs(word) == [(word, "latin")]
 
@@ -78,3 +80,12 @@ def test_spans_point_back_into_text():
     text = "ami  ভালো আছি 😊"
     for token in tokenize(text):
         assert text[token.start : token.end] == token.text
+
+
+def test_hyphen_only_joins_latin_letters():
+    assert pairs("Facebook-এ --") == [
+        ("Facebook", "latin"),
+        ("-", "punct"),
+        ("এ", "bangla"),
+        ("--", "punct"),
+    ]

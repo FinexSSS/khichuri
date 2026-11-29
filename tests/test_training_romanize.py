@@ -50,4 +50,6 @@ def test_sms_variants():
     assert sms_variants("korte") == ["krte"]
     assert "kmn" in sms_variants("kemon")
     assert "tmr" in sms_variants("tomar")
+    assert "2mi" in sms_variants("tumi")
+    assert "2mar" in sms_variants("tomar")
     assert sms_variants("ki") == []
