@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+*.egg-info/
+# Benchmark data is downloaded at eval time and must not be committed (no upstream license).
+benchmarks/data/

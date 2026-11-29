@@ -1,0 +1,52 @@
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "khichuri"
+version = "0.1.0.dev0"
+description = "Toolkit for code-mixed Bangla, Banglish and English text: word-level language ID, Bangla Unicode normalization and selective Banglish-to-Bangla transliteration."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Shahariar Akram" }]
+keywords = [
+    "bangla",
+    "bengali",
+    "banglish",
+    "code-mixing",
+    "nlp",
+    "transliteration",
+    "language-identification",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Natural Language :: Bengali",
+    "Natural Language :: English",
+    "Programming Language :: Python :: 3",
+    "Topic :: Text Processing :: Linguistic",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.8"]
+
+[project.urls]
+Homepage = "https://github.com/FinexSSS/khichuri"
+Issues = "https://github.com/FinexSSS/khichuri/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/khichuri"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
