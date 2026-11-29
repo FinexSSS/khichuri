@@ -1,6 +1,6 @@
 import pytest
 
-from training.romanize import romanize, sms_variants
+from khichuri.romanize import romanize, sms_variants
 
 
 def spellings(word, k=10):

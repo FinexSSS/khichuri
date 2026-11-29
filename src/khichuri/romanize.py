@@ -1,9 +1,12 @@
 """Generate the Banglish spellings people actually type for a Bangla-script word.
 
-Used only to build training data for the language identifier: ``ভালো`` becomes weighted
-variants such as ``valo``, ``bhalo`` and ``balo``. Weights encode how common each spelling
-choice is in informal Bangladeshi/West Bengali writing, including inherent-vowel deletion
-(``করছি`` -> ``korchi``, not ``korochi``) and SMS-style vowel dropping (``tomar`` -> ``tmr``).
+``ভালো`` becomes weighted variants such as ``valo``, ``bhalo`` and ``balo``. Weights encode how
+common each spelling choice is in informal Bangladeshi/West Bengali writing, including
+inherent-vowel deletion (``করছি`` -> ``korchi``, not ``korochi``) and SMS-style vowel dropping
+(``tomar`` -> ``tmr``).
+
+Used to generate training data for the language identifier, to rank transliteration
+candidates, and directly for Bangla-to-Banglish conversion (e.g. search keys).
 """
 
 from __future__ import annotations
@@ -217,6 +220,17 @@ def sms_variants(spelling: str) -> list[str]:
         out.append(head + "".join(c for c in mid if c not in "ao") + tail)  # drop medial a/o
         out.append(head + "".join(c for c in mid if c not in "aeiou") + tail)  # all medial vowels
     return list(dict.fromkeys(v for v in out if v != spelling))
+
+
+def spellings(word: str, k: int = 10) -> Options:
+    """:func:`romanize` plus SMS shortenings of the top spelling (``kmn``, ``2mi``), each given
+    5% of the top spelling's probability."""
+    variants = romanize(word, k=k)
+    if not variants:
+        return []
+    top, p = variants[0]
+    seen = {text for text, _ in variants}
+    return variants + [(s, 0.05 * p) for s in sms_variants(top) if s not in seen]
 
 
 def romanize(word: str, k: int = 10, min_prob: float = 0.01) -> Options:

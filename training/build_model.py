@@ -1,7 +1,7 @@
 """Build the language-ID model shipped as ``src/khichuri/data/lid.json.gz``.
 
 Training data is generated, not scraped: frequent Bangla words from ``wordfreq`` are expanded
-into realistic Banglish spellings by :mod:`training.romanize`, and contrasted with frequent
+into realistic Banglish spellings by :mod:`khichuri.romanize`, and contrasted with frequent
 English words plus a small list of informal English spellings. wordfreq data is CC BY-SA 4.0.
 
 Usage::
@@ -23,7 +23,7 @@ from pathlib import Path
 
 from khichuri.lid import features
 from khichuri.normalize import normalize_bangla
-from training.romanize import romanize, sms_variants
+from khichuri.romanize import romanize, sms_variants
 
 ROOT = Path(__file__).resolve().parents[1]
 MODEL_PATH = ROOT / "src" / "khichuri" / "data" / "lid.json.gz"
