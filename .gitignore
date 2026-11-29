@@ -8,3 +8,4 @@ build/
 *.egg-info/
 # Benchmark data is downloaded at eval time and must not be committed (no upstream license).
 benchmarks/data/
+demo/khichuri.whl

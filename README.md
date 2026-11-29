@@ -20,6 +20,12 @@ on Facebook, YouTube and WhatsApp in Bangladesh and West Bengal.
 *Khichuri (খিচুড়ি) is rice and lentils cooked together: everything mixed in one pot, like the text
 this library is built for.*
 
+**[Try the live demo →](https://finexsss.github.io/khichuri/)** It runs the real Python package in
+your browser through WebAssembly ([Pyodide](https://pyodide.org)), so your text never leaves the
+page.
+
+[![khichuri demo: mixed Bangla, Banglish and English text tagged word by word](docs/demo.jpg)](https://finexsss.github.io/khichuri/)
+
 ## Why
 
 A single Bangla comment often contains three things at once: Bangla script (আমি), romanized Bangla

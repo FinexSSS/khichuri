@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>khichuri: Banglish to বাংলা, in your browser</title>
+  <meta name="description" content="Type Banglish, English and Bangla mixed together. khichuri finds the romanized Bangla words and writes them in Bangla script. Runs entirely in your browser.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #fbf7ef;
+      --surface: #ffffff;
+      --text: #1d1b16;
+      --muted: #6b6457;
+      --border: #e7dfcf;
+      --accent: #c98a00;
+      --bn: #006a4e;
+      --bn-bg: #dff1ea;
+      --rom: #9a5b00;
+      --rom-bg: #fdecc8;
+      --en: #3b4f8f;
+      --en-bg: #e3e8f7;
+      --radius: 14px;
+      --shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px rgb(0 0 0 / 0.05);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #14130f;
+        --surface: #1e1c17;
+        --text: #f1ece2;
+        --muted: #a39b8c;
+        --border: #34302a;
+        --accent: #f0b429;
+        --bn: #6fd3b0;
+        --bn-bg: #12392e;
+        --rom: #f5c26b;
+        --rom-bg: #3d2e10;
+        --en: #a9b8f0;
+        --en-bg: #232c4d;
+        --shadow: none;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 16px/1.6 Inter, "Hind Siliguri", system-ui, sans-serif;
+    }
+    .bangla, textarea, #translit, #tokens { font-family: Inter, "Hind Siliguri", sans-serif; }
+    a { color: inherit; }
+    .wrap { max-width: 880px; margin: 0 auto; padding: 0 20px; }
+    header { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
+    .logo { font-weight: 700; font-size: 20px; letter-spacing: -0.02em; text-decoration: none; }
+    .logo span { font-family: "Hind Siliguri", sans-serif; color: var(--accent); font-weight: 600; margin-left: 6px; }
+    .gh {
+      display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px;
+      border: 1px solid var(--border); border-radius: 999px; text-decoration: none;
+      font-size: 14px; font-weight: 500; background: var(--surface);
+    }
+    .gh:hover { border-color: var(--accent); }
+    h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.15; letter-spacing: -0.03em; margin: 28px 0 12px; }
+    h1 .bangla { color: var(--accent); }
+    .lede { color: var(--muted); font-size: 18px; max-width: 640px; margin: 0 0 28px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      box-shadow: var(--shadow); padding: 18px 20px; margin-bottom: 16px;
+    }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+    label, .card-title { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    textarea {
+      width: 100%; min-height: 110px; resize: vertical; border: none; outline: none;
+      background: transparent; color: var(--text); font-size: 20px; line-height: 1.55;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .chip {
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 14px; cursor: pointer;
+    }
+    .chip:hover, .chip:focus-visible { border-color: var(--accent); outline: none; }
+    #translit { font-size: 24px; line-height: 1.6; min-height: 1.6em; white-space: pre-wrap; }
+    #tokens { font-size: 19px; line-height: 2.3; white-space: pre-wrap; }
+    .tok { padding: 3px 6px; border-radius: 6px; cursor: default; }
+    .tok.bn { background: var(--bn-bg); color: var(--bn); }
+    .tok.bn-Latn { background: var(--rom-bg); color: var(--rom); }
+    .tok.en { background: var(--en-bg); color: var(--en); }
+    .tok.bn-Latn small { font-family: "Hind Siliguri", sans-serif; opacity: 0.8; margin-left: 4px; font-size: 0.75em; }
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--muted); margin-top: 6px; }
+    .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+    .copy {
+      border: 1px solid var(--border); background: var(--bg); color: var(--text); border-radius: 8px;
+      padding: 4px 10px; font: inherit; font-size: 13px; cursor: pointer;
+    }
+    .copy:hover { border-color: var(--accent); }
+    #status { font-size: 14px; color: var(--muted); display: flex; align-items: center; gap: 10px; min-height: 22px; margin: 0 0 14px; }
+    .spinner { width: 14px; height: 14px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 32px 0; }
+    .stat { border-top: 2px solid var(--accent); padding-top: 10px; }
+    .stat b { display: block; font-size: 26px; letter-spacing: -0.02em; }
+    .stat span { font-size: 14px; color: var(--muted); }
+    footer { color: var(--muted); font-size: 14px; padding: 24px 0 48px; border-top: 1px solid var(--border); }
+    code { font-size: 0.9em; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 1px 6px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="logo" href="./">khichuri<span>খিচুড়ি</span></a>
+      <a class="gh" href="https://github.com/FinexSSS/khichuri">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        Source on GitHub
+      </a>
+    </header>
+
+    <main>
+      <h1>Banglish to <span class="bangla">বাংলা</span>, word by word.</h1>
+      <p class="lede">Type the way you text. khichuri finds the Bangla words written in English letters,
+        leaves the English words alone, and writes the Bangla back in Bangla script.</p>
+
+      <p id="status" role="status"><span class="spinner"></span>Loading Python in your browser (about 10 MB, first visit only)…</p>
+
+      <section class="card">
+        <label for="input">Your text: Banglish, English, বাংলা, or all three</label>
+        <textarea id="input" spellcheck="false">ami tomake valobashi, kmn acho?</textarea>
+        <div class="chips" aria-label="Examples">
+          <button class="chip">ajke meeting cancel hoye geche 😂</button>
+          <button class="chip">2mi ki kal class e ashba? amr assignment ekhono baki</button>
+          <button class="chip">আমি অফিসে যাচ্ছি, traffic onek beshi aj</button>
+          <button class="chip">khub khida lagse, cholo biryani khai</button>
+          <button class="chip">eta ki sotti? ami bishwas korte parchi na</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <span class="card-title">In Bangla script</span>
+          <button class="copy" id="copy" type="button">Copy</button>
+        </div>
+        <div id="translit" aria-live="polite"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><span class="card-title">Word by word</span></div>
+        <div id="tokens"></div>
+        <div class="legend">
+          <span><i style="background: var(--bn)"></i>Bangla script</span>
+          <span><i style="background: var(--rom)"></i>Banglish (romanized Bangla)</span>
+          <span><i style="background: var(--en)"></i>English</span>
+          <span>Hover a word for the model's confidence.</span>
+        </div>
+      </section>
+
+      <section class="stats">
+        <div class="stat"><b>96.8%</b><span>language-ID accuracy on the ICON test set; a BiLSTM trained on that data gets 94.2%</span></div>
+        <div class="stat"><b>5×</b><span>Avro Phonetic's word accuracy on Google's Dakshina benchmark (64.9% vs 12.7%)</span></div>
+        <div class="stat"><b>0</b><span>human-labelled code-mixed sentences used for training</span></div>
+        <div class="stat"><b>0</b><span>runtime dependencies: pure Python, 2 MB of models</span></div>
+      </section>
+    </main>
+
+    <footer>
+      Your text never leaves this page: Python runs in WebAssembly through
+      <a href="https://pyodide.org">Pyodide</a>. Install it yourself with
+      <code>pip install git+https://github.com/FinexSSS/khichuri</code>.
+      Code MIT; models CC BY-SA 4.0 (derived from wordfreq). Built by
+      <a href="https://github.com/FinexSSS">Shahariar Akram</a>.
+    </footer>
+  </div>
+
+  <script type="module">
+    import { loadPyodide } from "https://cdn.jsdelivr.net/npm/pyodide@314.0.8/pyodide.mjs";
+
+    const $ = (id) => document.getElementById(id);
+    const input = $("input");
+    const status = $("status");
+    let run = null;
+
+    function render(text) {
+      if (!run) return;
+      const result = JSON.parse(run(text));
+      $("translit").textContent = result.translit;
+      const out = document.createDocumentFragment();
+      let pos = 0;
+      for (const t of result.tokens) {
+        if (!t.lang) continue;
+        out.append(text.slice(pos, t.start));
+        const span = document.createElement("span");
+        span.className = `tok ${t.lang}`;
+        span.textContent = t.text;
+        const names = { bn: "Bangla script", "bn-Latn": "Banglish", en: "English" };
+        span.title = `${names[t.lang]} · ${(t.confidence * 100).toFixed(0)}% confident`;
+        if (t.bangla) {
+          const small = document.createElement("small");
+          small.textContent = t.bangla;
+          span.append(small);
+        }
+        out.append(span);
+        pos = t.end;
+      }
+      out.append(text.slice(pos));
+      $("tokens").replaceChildren(out);
+    }
+
+    let timer;
+    input.addEventListener("input", () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => render(input.value), 120);
+    });
+    for (const chip of document.querySelectorAll(".chip")) {
+      chip.addEventListener("click", () => { input.value = chip.textContent; render(input.value); });
+    }
+    $("copy").addEventListener("click", async () => {
+      await navigator.clipboard.writeText($("translit").textContent);
+      $("copy").textContent = "Copied";
+      setTimeout(() => ($("copy").textContent = "Copy"), 1200);
+    });
+
+    try {
+      const pyodide = await loadPyodide({ indexURL: "https://cdn.jsdelivr.net/npm/pyodide@314.0.8/" });
+      status.lastChild.textContent = "Installing khichuri…";
+      const wheel = await (await fetch("./khichuri.whl")).arrayBuffer();
+      const sitePackages = pyodide.runPython("import site; site.getsitepackages()[0]");
+      pyodide.unpackArchive(wheel, "zip", { extractDir: sitePackages });
+      pyodide.runPython(`
+import json
+import khichuri
+from khichuri.transliterate import transliterate_word
+
+def run(text):
+    tokens = []
+    for t in khichuri.analyze(text):
+        tok = {"text": t.text, "start": t.start, "end": t.end, "lang": t.lang, "confidence": t.confidence}
+        if t.lang == "bn-Latn":
+            tok["bangla"] = transliterate_word(t.text)
+        tokens.append(tok)
+    return json.dumps({"translit": khichuri.transliterate(text), "tokens": tokens}, ensure_ascii=False)
+
+run("warm up ami")
+`);
+      run = pyodide.globals.get("run");
+      status.textContent = "Ready. Everything runs locally in your browser.";
+      render(input.value);
+    } catch (err) {
+      status.textContent = `Could not load the Python runtime: ${err.message}`;
+      console.error(err);
+    }
+  </script>
+</body>
+</html>
