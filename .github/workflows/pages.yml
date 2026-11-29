@@ -3,6 +3,9 @@ name: Demo
 # Builds the wheel and publishes demo/ to GitHub Pages; the page runs khichuri in the browser
 # through Pyodide.
 on:
+  push:
+    branches: [main]
+    paths: ["demo/**", "src/**", "pyproject.toml", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
