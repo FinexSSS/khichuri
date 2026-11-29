@@ -6,7 +6,7 @@ from khichuri.romanize import romanize
 from khichuri.tokenize import Token, tokenize
 from khichuri.transliterate import to_banglish, transliterate, transliterate_word
 
-__version__ = "0.1.0.dev0"
+__version__ = "0.1.0"
 
 __all__ = [
     "LanguageIdentifier",
