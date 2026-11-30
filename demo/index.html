@@ -103,6 +103,28 @@
     .stat b { display: block; font-size: 26px; letter-spacing: -0.02em; }
     .stat span { font-size: 14px; color: var(--muted); }
     footer { color: var(--muted); font-size: 14px; padding: 24px 0 48px; border-top: 1px solid var(--border); }
+    .syms { display: inline-flex; flex-wrap: wrap; gap: 3px; vertical-align: middle; }
+    .sym {
+      font: 500 13px/1 ui-monospace, "Cascadia Mono", Consolas, monospace; padding: 4px 6px; border-radius: 5px;
+      background: var(--bg); border: 1px solid var(--border); color: var(--text);
+    }
+    .sym.diff { border-color: var(--accent); background: var(--rom-bg); color: var(--rom); }
+    .sym.gap { opacity: 0.35; border-style: dashed; }
+    .sym.sep { border: none; background: none; color: var(--muted); padding: 4px 2px; }
+    #sound-words { display: flex; flex-wrap: wrap; gap: 10px 16px; }
+    .sword { display: flex; flex-direction: column; gap: 6px; }
+    .sword > span { font-size: 18px; }
+    .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .pair input {
+      width: 100%; font: inherit; font-size: 19px; padding: 8px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+    }
+    .pair input:focus { outline: none; border-color: var(--accent); }
+    .lines { display: grid; gap: 8px; margin-top: 14px; }
+    .verdict { margin-top: 12px; font-weight: 600; }
+    .verdict.same { color: var(--bn); }
+    .note { color: var(--muted); font-size: 14px; margin: 8px 0 0; }
+    @media (max-width: 560px) { .pair { grid-template-columns: 1fr; } }
     code { font-size: 0.9em; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 1px 6px; }
   </style>
 </head>
@@ -154,10 +176,33 @@
         </div>
       </section>
 
+      <section class="card">
+        <div class="card-head"><span class="card-title">By sound: Dhwanilipi</span></div>
+        <div id="sound-words"></div>
+        <p class="note">Each word in one sound alphabet shared by Bangla script and Banglish, so ভালো,
+          <i>valo</i> and <i>bhalo</i> all read <i>v a l o</i>. From my thesis Ekotan.</p>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><span class="card-title">Do they sound alike?</span></div>
+        <div class="pair">
+          <input id="sound-a" value="kemon acho, ki khobor?" aria-label="First text" spellcheck="false">
+          <input id="sound-b" value="কেমন আছো, কি খবর?" aria-label="Second text" spellcheck="false">
+        </div>
+        <div class="chips" aria-label="Pairs to try">
+          <button class="chip pair-chip" data-a="porikolpona" data-b="পরিকল্পনা">porikolpona · পরিকল্পনা</button>
+          <button class="chip pair-chip" data-a="bhalobashi" data-b="ভালোবাসি">bhalobashi · ভালোবাসি</button>
+          <button class="chip pair-chip" data-a="2mi ki kal ashba" data-b="তুমি কি কাল আসবা">2mi ki kal ashba · তুমি কি কাল আসবা</button>
+          <button class="chip pair-chip" data-a="kolkata" data-b="কলকাতা">kolkata · কলকাতা</button>
+        </div>
+        <div class="lines" id="sound-lines"></div>
+        <div class="verdict" id="sound-verdict" aria-live="polite"></div>
+      </section>
+
       <section class="stats">
         <div class="stat"><b>96.8%</b><span>language-ID accuracy on the ICON test set; a BiLSTM trained on that data gets 94.2%</span></div>
         <div class="stat"><b>5×</b><span>Avro Phonetic's word accuracy on Google's Dakshina benchmark (64.9% vs 12.7%)</span></div>
-        <div class="stat"><b>0</b><span>human-labelled code-mixed sentences used for training</span></div>
+        <div class="stat"><b>84.7%</b><span>of Banglish spellings matched to the right Bangla word among 1,000 by sound alone (Dakshina test)</span></div>
         <div class="stat"><b>0</b><span>runtime dependencies: pure Python, 2 MB of models</span></div>
       </section>
     </main>
@@ -178,6 +223,7 @@
     const input = $("input");
     const status = $("status");
     let run = null;
+    let compare = null;
 
     function render(text) {
       if (!run) return;
@@ -203,6 +249,41 @@
       }
       out.append(text.slice(pos));
       $("tokens").replaceChildren(out);
+
+      const words = document.createDocumentFragment();
+      for (const w of result.sound) {
+        const box = document.createElement("div");
+        box.className = "sword";
+        const label = document.createElement("span");
+        label.textContent = w.text;
+        box.append(label, symbols(w.symbols.map((s) => [s, ""])));
+        words.append(box);
+      }
+      $("sound-words").replaceChildren(words);
+    }
+
+    function symbols(items) {
+      const row = document.createElement("div");
+      row.className = "syms";
+      for (const [s, kind] of items) {
+        const chip = document.createElement("span");
+        chip.className = `sym ${kind}`;
+        chip.textContent = s === "|" ? "·" : s || "∅";
+        if (s === "|") chip.className = "sym sep";
+        row.append(chip);
+      }
+      return row;
+    }
+
+    function renderPair() {
+      if (!compare) return;
+      const r = JSON.parse(compare($("sound-a").value, $("sound-b").value));
+      $("sound-lines").replaceChildren(symbols(r.a), symbols(r.b));
+      const v = $("sound-verdict");
+      v.className = `verdict ${r.distance === 0 ? "same" : ""}`;
+      v.textContent = r.distance === 0
+        ? "They sound alike: the same symbols in both scripts."
+        : `Sound distance ${r.distance.toFixed(2)}: the highlighted symbols differ.`;
     }
 
     let timer;
@@ -210,8 +291,19 @@
       clearTimeout(timer);
       timer = setTimeout(() => render(input.value), 120);
     });
-    for (const chip of document.querySelectorAll(".chip")) {
+    for (const chip of document.querySelectorAll(".chip:not(.pair-chip)")) {
       chip.addEventListener("click", () => { input.value = chip.textContent; render(input.value); });
+    }
+    for (const chip of document.querySelectorAll(".pair-chip")) {
+      chip.addEventListener("click", () => {
+        $("sound-a").value = chip.dataset.a;
+        $("sound-b").value = chip.dataset.b;
+        renderPair();
+      });
+    }
+    let pairTimer;
+    for (const id of ["sound-a", "sound-b"]) {
+      $(id).addEventListener("input", () => { clearTimeout(pairTimer); pairTimer = setTimeout(renderPair, 120); });
     }
     $("copy").addEventListener("click", async () => {
       await navigator.clipboard.writeText($("translit").textContent);
@@ -226,6 +318,7 @@
       const sitePackages = pyodide.runPython("import site; site.getsitepackages()[0]");
       pyodide.unpackArchive(wheel, "zip", { extractDir: sitePackages });
       pyodide.runPython(`
+import difflib
 import json
 import khichuri
 from khichuri.transliterate import transliterate_word
@@ -237,13 +330,35 @@ def run(text):
         if t.lang == "bn-Latn":
             tok["bangla"] = transliterate_word(t.text)
         tokens.append(tok)
-    return json.dumps({"translit": khichuri.transliterate(text), "tokens": tokens}, ensure_ascii=False)
+    sound = [{"text": w.text, "symbols": list(w.symbols)} for w in khichuri.dhwanilipi(text)]
+    return json.dumps({"translit": khichuri.transliterate(text), "tokens": tokens, "sound": sound}, ensure_ascii=False)
+
+def flat(text):
+    out = []
+    for i, w in enumerate(khichuri.dhwanilipi(text)):
+        if i:
+            out.append("|")
+        out.extend(w.symbols)
+    return out
+
+def compare(a, b):
+    x, y = flat(a), flat(b)
+    left, right = [], []
+    for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, x, y, autojunk=False).get_opcodes():
+        kind = "" if op == "equal" else "diff"
+        xs, ys = x[i1:i2], y[j1:j2]
+        n = max(len(xs), len(ys))
+        left += [[s, kind] for s in xs] + [["", "gap"]] * (n - len(xs))
+        right += [[s, kind] for s in ys] + [["", "gap"]] * (n - len(ys))
+    return json.dumps({"a": left, "b": right, "distance": khichuri.sound_distance(a, b)}, ensure_ascii=False)
 
 run("warm up ami")
 `);
       run = pyodide.globals.get("run");
+      compare = pyodide.globals.get("compare");
       status.textContent = "Ready. Everything runs locally in your browser.";
       render(input.value);
+      renderPair();
     } catch (err) {
       status.textContent = `Could not load the Python runtime: ${err.message}`;
       console.error(err);

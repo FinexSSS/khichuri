@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.0 — 2026-11-30
+
+- `sound`, `dhwanilipi`, `sound_key`, `sound_distance`, `sounds_alike`: read text in either
+  script by sound with Dhwanilipi, the sound alphabet of the Ekotan thesis. On Dakshina test it
+  finds the Bangla original of a Banglish word among 1,000 candidates 84.7% of the time.
+- `khichuri sound` command.
+- `benchmarks/sound_benchmark.py`: matching words and sentences across scripts.
+- Demo: each word's sound symbols, and a two-script comparison that highlights where they differ.
+
 ## 0.1.0 — 2026-11-29
 
 First release.

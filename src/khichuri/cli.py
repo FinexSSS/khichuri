@@ -1,4 +1,4 @@
-"""Command line: ``khichuri {analyze,translit,normalize,banglish} [TEXT]``.
+"""Command line: ``khichuri {analyze,translit,normalize,banglish,sound} [TEXT]``.
 
 Text comes from the argument, from stdin (one line at a time), or from a CSV/JSONL file with
 ``--input``, in which case a new column ``<column>_<command>`` is added to every row.
@@ -17,6 +17,7 @@ from pathlib import Path
 from khichuri import __version__
 from khichuri.lid import analyze
 from khichuri.normalize import normalize_bangla
+from khichuri.sound import sound
 from khichuri.transliterate import to_banglish, transliterate
 
 COMMANDS = {
@@ -24,6 +25,7 @@ COMMANDS = {
     "translit": "convert Banglish words to Bangla script, keeping English",
     "normalize": "canonicalize Bangla Unicode",
     "banglish": "convert Bangla script to Banglish",
+    "sound": "write text in either script as Dhwanilipi sound symbols",
 }
 
 
@@ -39,6 +41,8 @@ def _function(args: argparse.Namespace) -> Callable[[str], str]:
         return transliterate
     if args.command == "normalize":
         return lambda text: normalize_bangla(text, digits=args.digits)
+    if args.command == "sound":
+        return sound
     return to_banglish
 
 
