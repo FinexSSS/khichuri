@@ -1,0 +1,22 @@
+version: 2
+updates:
+  # GitHub Actions versions, batched into one pull request a month.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+
+  # Python packages: minor and patch updates, batched monthly and tested by CI. Major versions are upgraded by hand.
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      dependencies:
+        patterns: ["*"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
